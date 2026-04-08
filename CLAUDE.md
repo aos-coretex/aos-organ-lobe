@@ -1,6 +1,6 @@
 # Lobe — Event Interpretation Organ
 
-ESB organ that subscribes to Spine broadcasts and interprets raw platform events for four target systems: Radiant (memory), Minder (person), Graph (structure), CV (verification).
+ESB organ that subscribes to Spine broadcasts and interprets raw platform events for four target systems: Radiant (memory), Minder (person), Graph (structure), Vigil (verification).
 
 ## Architecture
 
@@ -17,7 +17,7 @@ ESB organ that subscribes to Spine broadcasts and interprets raw platform events
 4. Session synthesis (agent session events)
 5. Cross-pollination (dream coherence)
 6. Deterministic routing (pre-classified events)
-7-10. Target dispatch (Radiant, Minder, Graph, CV) via Spine OTM
+7-10. Target dispatch (Radiant, Minder, Graph, Vigil) via Spine OTM
 11. Status tracking (processed/partial)
 
 ## AI Mode

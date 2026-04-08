@@ -1,0 +1,14 @@
+{
+  "name": "@coretex/organ-lobe",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "@coretex/organ-boot": "file:../../organ-shared-lib"
+  }
+}

@@ -8,8 +8,8 @@
 
 /** Event subtypes that require AI classification. Value = classifier name. */
 export const AI_EVENTS = {
-  gov_file_created: 'constitutional',
-  gov_file_modified: 'constitutional',
+  gov_file_created: 'governance-event',
+  gov_file_modified: 'governance-event',
   session_end: 'session',
 };
 

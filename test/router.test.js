@@ -34,7 +34,7 @@ describe('Interpretation Pipeline', () => {
     const pipeline = createPipeline({
       spine,
       aiMode: 'include',
-      constitutionalClassifier: noopClassifier(),
+      governanceEventClassifier: noopClassifier(),
       sessionSynthesizer: noopSynthesizer(),
       crossPollinator: noopCrossPollinator(),
       stats,
@@ -56,7 +56,7 @@ describe('Interpretation Pipeline', () => {
     const pipeline = createPipeline({
       spine: mockSpine(),
       aiMode: 'off',
-      constitutionalClassifier: noopClassifier(),
+      governanceEventClassifier: noopClassifier(),
       sessionSynthesizer: noopSynthesizer(),
       crossPollinator: noopCrossPollinator(),
       stats,
@@ -78,7 +78,7 @@ describe('Interpretation Pipeline', () => {
     const pipeline = createPipeline({
       spine: mockSpine(),
       aiMode: 'only',
-      constitutionalClassifier: noopClassifier(),
+      governanceEventClassifier: noopClassifier(),
       sessionSynthesizer: noopSynthesizer(),
       crossPollinator: noopCrossPollinator(),
       stats,
@@ -94,7 +94,7 @@ describe('Interpretation Pipeline', () => {
     assert.equal(result.reason, 'ai_mode_only');
   });
 
-  it('runs constitutional classifier for governance events', async () => {
+  it('runs governance-event classifier for governance events', async () => {
     const spine = mockSpine();
     const stats = makeStats();
     let classifierCalled = false;
@@ -102,7 +102,7 @@ describe('Interpretation Pipeline', () => {
     const pipeline = createPipeline({
       spine,
       aiMode: 'include',
-      constitutionalClassifier: async () => {
+      governanceEventClassifier: async () => {
         classifierCalled = true;
         return { classification: 'POLICY_CHANGE', entity: 'llm-ops', summary: 'test', persona_name: null };
       },
@@ -132,7 +132,7 @@ describe('Interpretation Pipeline', () => {
     const pipeline = createPipeline({
       spine,
       aiMode: 'include',
-      constitutionalClassifier: async () => ({
+      governanceEventClassifier: async () => ({
         classification: 'STRUCTURAL_CHANGE',
         entity: 'graphheight',
         summary: 'Restructured services',
@@ -162,7 +162,7 @@ describe('Interpretation Pipeline', () => {
     const pipeline = createPipeline({
       spine: mockSpine(),
       aiMode: 'include',
-      constitutionalClassifier: noopClassifier(),
+      governanceEventClassifier: noopClassifier(),
       sessionSynthesizer: noopSynthesizer(),
       crossPollinator: noopCrossPollinator(),
       stats,
@@ -185,7 +185,7 @@ describe('Interpretation Pipeline', () => {
     const pipeline = createPipeline({
       spine,
       aiMode: 'include',
-      constitutionalClassifier: noopClassifier(),
+      governanceEventClassifier: noopClassifier(),
       sessionSynthesizer: noopSynthesizer(),
       crossPollinator: noopCrossPollinator(),
       stats,
@@ -211,7 +211,7 @@ describe('Interpretation Pipeline', () => {
     const pipeline = createPipeline({
       spine,
       aiMode: 'include',
-      constitutionalClassifier: noopClassifier(),
+      governanceEventClassifier: noopClassifier(),
       sessionSynthesizer: noopSynthesizer(),
       crossPollinator: noopCrossPollinator(),
       stats,

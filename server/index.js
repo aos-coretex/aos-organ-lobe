@@ -9,7 +9,7 @@ import { createOrgan } from '@coretex/organ-boot';
 import { createLLMClient } from '@coretex/organ-boot/llm-client';
 import { config } from './config.js';
 import { createPipeline } from './pipeline/router.js';
-import { createConstitutionalClassifier } from './classifiers/constitutional.js';
+import { createGovernanceEventClassifier } from './classifiers/governance-event.js';
 import { createSessionSynthesizer } from './classifiers/session.js';
 import { createCrossPollinator } from './classifiers/cross-pollinate.js';
 import { createBroadcastHandler, createMessageHandler } from './handlers/messages.js';
@@ -18,8 +18,8 @@ import { createResyncRouter } from './routes/resync.js';
 import { createStatsRouter } from './routes/stats.js';
 
 // LLM clients for AI classifiers (3 agents, all Haiku)
-const constitutionalLLM = createLLMClient({
-  agentName: 'constitutional-classifier',
+const governanceEventLLM = createLLMClient({
+  agentName: 'governance-event-classifier',
   defaultModel: 'claude-haiku-4-5-20251001',
   defaultProvider: 'anthropic',
   maxTokens: 256,
@@ -40,7 +40,7 @@ const crossPollinateLLM = createLLMClient({
 });
 
 // AI classifiers
-const constitutionalClassifier = createConstitutionalClassifier(constitutionalLLM);
+const governanceEventClassifier = createGovernanceEventClassifier(governanceEventLLM);
 const sessionSynthesizer = createSessionSynthesizer(sessionLLM);
 const crossPollinator = createCrossPollinator(crossPollinateLLM);
 
@@ -68,7 +68,7 @@ function getProcessEvent() {
   return createPipeline({
     spine: spineRef,
     aiMode: config.aiMode,
-    constitutionalClassifier,
+    governanceEventClassifier,
     sessionSynthesizer,
     crossPollinator,
     stats,
@@ -110,7 +110,7 @@ const organ = await createOrgan({
 
   healthCheck: async () => ({
     ai_mode: config.aiMode,
-    constitutional_llm: constitutionalLLM.isAvailable() ? 'available' : 'unavailable',
+    governance_event_llm: governanceEventLLM.isAvailable() ? 'available' : 'unavailable',
     session_llm: sessionLLM.isAvailable() ? 'available' : 'unavailable',
     cross_pollinate_llm: crossPollinateLLM.isAvailable() ? 'available' : 'unavailable',
   }),
@@ -119,7 +119,7 @@ const organ = await createOrgan({
     stats,
     pending_resyncs: partialEvents.size,
     llm_usage: {
-      constitutional: constitutionalLLM.getUsage(),
+      governance_event: governanceEventLLM.getUsage(),
       session: sessionLLM.getUsage(),
       cross_pollinate: crossPollinateLLM.getUsage(),
     },

@@ -2,7 +2,7 @@
 // Main Interpretation Pipeline
 // ---------------------------------------------------------------------------
 // Orchestrates the 11-step event interpretation pipeline.
-// Steps: arrive → ai_mode_check → constitutional → session → cross_pollinate
+// Steps: arrive → ai_mode_check → governance-event → session → cross_pollinate
 //        → deterministic → dispatch(Radiant,Minder,Graph,CV) → status
 // ---------------------------------------------------------------------------
 
@@ -15,13 +15,13 @@ import { CLASSIFICATION_ROUTES } from '../rules/routing-table.js';
  * @param {object} deps
  * @param {object} deps.spine - Spine client
  * @param {string} deps.aiMode - off | include | only
- * @param {Function} deps.constitutionalClassifier
+ * @param {Function} deps.governanceEventClassifier
  * @param {Function} deps.sessionSynthesizer
  * @param {Function} deps.crossPollinator
  * @param {object} deps.stats - Mutable stats object
  */
 export function createPipeline(deps) {
-  const { spine, aiMode, constitutionalClassifier, sessionSynthesizer, crossPollinator, stats } = deps;
+  const { spine, aiMode, governanceEventClassifier, sessionSynthesizer, crossPollinator, stats } = deps;
 
   return async function processEvent(eventData) {
     const urn = eventData.urn || 'unknown';
@@ -49,9 +49,9 @@ export function createPipeline(deps) {
     // Steps 3-5: AI classifiers (only when event requires AI and mode allows)
     if (isAiEvent && aiMode !== 'off') {
       try {
-        if (classifierName === 'constitutional') {
-          // Step 3: Constitutional classification
-          const result = await constitutionalClassifier(eventData);
+        if (classifierName === 'governance-event') {
+          // Step 3: Governance-event classification
+          const result = await governanceEventClassifier(eventData);
           const route = CLASSIFICATION_ROUTES[result.classification];
           if (route) {
             resolvedTargets = route.targets.map((t) => ({

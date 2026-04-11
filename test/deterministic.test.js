@@ -5,8 +5,8 @@ import { resolveTargets } from '../server/rules/routing-table.js';
 
 describe('Deterministic Router', () => {
   it('identifies governance events as requiring AI', () => {
-    assert.equal(requiresAI({ subtype: 'gov_file_created' }), 'constitutional');
-    assert.equal(requiresAI({ subtype: 'gov_file_modified' }), 'constitutional');
+    assert.equal(requiresAI({ subtype: 'gov_file_created' }), 'governance-event');
+    assert.equal(requiresAI({ subtype: 'gov_file_modified' }), 'governance-event');
   });
 
   it('identifies session_end as requiring AI', () => {

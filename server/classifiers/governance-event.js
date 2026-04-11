@@ -1,9 +1,16 @@
 // ---------------------------------------------------------------------------
-// Constitutional Classifier
+// Governance-Event Classifier
 // ---------------------------------------------------------------------------
 // Classifies governance events (gov_file_created, gov_file_modified) into:
 //   POLICY_CHANGE | STRUCTURAL_CHANGE | GOVERNANCE_EVENT | COSMETIC
 // Uses LLM when available, falls back to keyword heuristics.
+//
+// Renamed from "Constitutional Classifier" per Cortex role audit Finding 3
+// Open Question #3 — cosmetic rename to reduce audit semantic drag (2026-04-11).
+// The Haiku system prompt, the keyword regex, and the output taxonomy are
+// unchanged; the word "constitutional" inside the prompt and regex is
+// load-bearing (it describes the kind of content classified as POLICY_CHANGE)
+// and is preserved intentionally.
 // ---------------------------------------------------------------------------
 
 const SYSTEM_PROMPT = `You are a governance event classifier for the LLM-Ops platform.
@@ -28,10 +35,10 @@ const KEYWORD_PATTERNS = {
 };
 
 /**
- * Create a constitutional classifier.
+ * Create a governance-event classifier.
  * @param {object} llm - LLM client from createLLMClient
  */
-export function createConstitutionalClassifier(llm) {
+export function createGovernanceEventClassifier(llm) {
   return async function classify(eventData) {
     const content = eventData.content?.summary || eventData.content?.description || JSON.stringify(eventData.content || {});
     const subtype = eventData.subtype || 'unknown';

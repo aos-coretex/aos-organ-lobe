@@ -13,7 +13,7 @@ ESB organ that subscribes to Spine broadcasts and interprets raw platform events
 
 1. Event arrives (broadcast, directed OTM, or POST /process)
 2. AI mode check (off/include/only)
-3. Constitutional classification (governance events)
+3. Governance-event classification (governance events)
 4. Session synthesis (agent session events)
 5. Cross-pollination (dream coherence)
 6. Deterministic routing (pre-classified events)

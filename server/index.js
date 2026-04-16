@@ -6,7 +6,8 @@
 // ---------------------------------------------------------------------------
 
 import { createOrgan } from '@coretex/organ-boot';
-import { createLLMClient } from '@coretex/organ-boot/llm-client';
+import { createLoader } from '@coretex/organ-boot/llm-settings-loader';
+import { initializeUsageAttribution } from '@coretex/organ-boot/usage-attribution';
 import { config } from './config.js';
 import { createPipeline } from './pipeline/router.js';
 import { createGovernanceEventClassifier } from './classifiers/governance-event.js';
@@ -17,27 +18,31 @@ import { createProcessRouter } from './routes/process.js';
 import { createResyncRouter } from './routes/resync.js';
 import { createStatsRouter } from './routes/stats.js';
 
-// LLM clients for AI classifiers (3 agents, all Haiku)
-const governanceEventLLM = createLLMClient({
-  agentName: 'governance-event-classifier',
-  defaultModel: 'claude-haiku-4-5-20251001',
-  defaultProvider: 'anthropic',
-  maxTokens: 256,
+// --- LLM settings loader (MP-CONFIG-1 R7 migration — l9m-7) ---
+
+const llmLoader = createLoader({
+  organNumber: 100,
+  organName: 'lobe',
+  settingsRoot: config.settingsRoot,
 });
 
-const sessionLLM = createLLMClient({
-  agentName: 'session-synthesizer',
-  defaultModel: 'claude-haiku-4-5-20251001',
-  defaultProvider: 'anthropic',
-  maxTokens: 1024,
-});
+// MP-CONFIG-1 R9 — register the process-default usage writer.
+initializeUsageAttribution({ organName: 'Lobe' });
 
-const crossPollinateLLM = createLLMClient({
-  agentName: 'cross-pollinator',
-  defaultModel: 'claude-haiku-4-5-20251001',
-  defaultProvider: 'anthropic',
-  maxTokens: 512,
-});
+function buildLlmClient(agentName) {
+  const { config: resolved, chat } = llmLoader.resolveWithCascade(agentName);
+  const apiKeyEnv = resolved.apiKeyEnvVar || 'ANTHROPIC_API_KEY';
+  return {
+    chat,
+    isAvailable: () => Boolean(process.env[apiKeyEnv]),
+    getUsage: () => ({ agent: resolved.agentName, model: resolved.defaultModel, provider: resolved.defaultProvider }),
+  };
+}
+
+// Loader-derived cascade-wrapped clients for the 3 Haiku classifiers.
+const governanceEventLLM = buildLlmClient('governance-event-classifier');
+const sessionLLM = buildLlmClient('session-synthesizer');
+const crossPollinateLLM = buildLlmClient('cross-pollinator');
 
 // AI classifiers
 const governanceEventClassifier = createGovernanceEventClassifier(governanceEventLLM);
@@ -123,6 +128,8 @@ const organ = await createOrgan({
       session: sessionLLM.getUsage(),
       cross_pollinate: crossPollinateLLM.getUsage(),
     },
+    // MP-CONFIG-1 R7 — flat per bug #9; consumed by Axon aggregator R8.
+    llm: llmLoader.introspect(),
   }),
 
   onStartup: async ({ spine }) => {
